@@ -24,16 +24,16 @@ var bankName = Environment.GetEnvironmentVariable("BANK_NAME") ?? "BankA";
 app.MapGet("/health", () => Results.Ok(new { status = "OK", bank = bankName, timestamp = DateTime.UtcNow }));
 
 // Endpoint principal de envio de PIX
-app.MapPost("/api/transactions", (PixRequestDTO dto, RabbitPublisher publisher) =>
+// Endpoint principal de envio de PIX
+app.MapPost("/api/transactions", async (PixRequestDTO dto, RabbitPublisher publisher) =>
 {
     if (dto.Amount <= 0) return Results.BadRequest("Valor deve ser maior que zero.");
 
-    // Monta o JSON oficial exigido pelo PDF (Item 4)
     var transaction = new Transaction
     {
         TransactionId = "TX" + Guid.NewGuid().ToString()[..6].ToUpper(),
         Timestamp = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"),
-        SenderBank = bankName, // Identidade protegida da API via Docker
+        SenderBank = bankName,
         ReceiverBank = dto.ReceiverBank,
         SenderAccount = dto.SenderAccount,
         ReceiverAccount = dto.ReceiverAccount,
@@ -42,12 +42,14 @@ app.MapPost("/api/transactions", (PixRequestDTO dto, RabbitPublisher publisher) 
 
     try
     {
-        publisher.PublishTransaction(transaction);
+        // Adicionado o 'await' porque o método agora é assíncrono
+        await publisher.PublishTransaction(transaction);
         return Results.Ok(new { message = "PIX enviado com sucesso", transactionId = transaction.TransactionId });
     }
     catch (Exception ex)
     {
-        return Results.StatusCode(500, $"Erro ao conectar no Broker: {ex.Message}");
+        // Correção do Results.Json: passa o objeto de erro e o status code 500 explicitamente
+        return Results.Json(new { error = $"Erro ao conectar no Broker: {ex.Message}" }, statusCode: 500);
     }
 });
 
