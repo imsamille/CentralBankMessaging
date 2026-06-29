@@ -1,0 +1,4 @@
+bin/
+obj/
+.vscode/
+logs/audit.log

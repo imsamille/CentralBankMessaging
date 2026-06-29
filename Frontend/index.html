@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema PIX - Banco Central</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Sistema PIX - Banco Central</h2>
+        
+        <div class="form-group">
+            <label>Banco Origem (Define qual API será chamada):</label>
+            <select id="senderBank">
+                <option value="BankA">Banco A (Porta 5001)</option>
+                <option value="BankB">Banco B (Porta 5002)</option>
+                <option value="BankC">Banco C (Porta 5003)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Banco Destino:</label>
+            <select id="receiverBank">
+                <option value="BankA">Banco A</option>
+                <option value="BankB" selected>Banco B</option>
+                <option value="BankC">Banco C</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <input type="text" id="senderAccount" placeholder="Conta Origem" value="12345">
+            <input type="text" id="receiverAccount" placeholder="Conta Destino" value="98765">
+        </div>
+
+        <div class="form-group">
+            <input type="number" id="amount" placeholder="Valor (R$)" value="150.00">
+        </div>
+
+        <button onclick="enviarPixManual()">Enviar PIX</button>
+
+        <hr>
+
+        <h3> Simulação de Carga Contínua (Item 6.2)</h3>
+        <div class="btn-group">
+            <button id="btnIniciar" class="btn-simular" onclick="alternarSimulacao()">Iniciar Fluxo Contínuo</button>
+        </div>
+
+        <hr>
+
+        <h3>Histórico de Envios (Memória Local)</h3>
+        <ul id="logList"></ul>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
